@@ -1,0 +1,11 @@
+output "cluster_name" { value = aws_eks_cluster.this.name }
+output "cluster_endpoint" { value = aws_eks_cluster.this.endpoint }
+output "sqs_queue_url" { value = aws_sqs_queue.dob_requests.url }
+output "sqs_queue_arn" { value = aws_sqs_queue.dob_requests.arn }
+output "service_a_irsa_role_arn" { value = aws_iam_role.service_a_irsa.arn }
+output "service_b_irsa_role_arn" { value = aws_iam_role.service_b_irsa.arn }
+output "keda_irsa_role_arn" { value = aws_iam_role.keda_irsa.arn }
+output "karpenter_controller_role_arn" { value = aws_iam_role.karpenter_controller.arn }
+output "karpenter_node_instance_profile" { value = aws_iam_instance_profile.karpenter_node.name }
+output "karpenter_node_role_name" { value = aws_iam_role.karpenter_node.name }
+output "kubeconfig_cmd" { value = "aws eks update-kubeconfig --region ${var.aws_region} --name ${aws_eks_cluster.this.name}" }

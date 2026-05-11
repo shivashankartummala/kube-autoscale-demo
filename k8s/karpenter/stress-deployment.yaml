@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: karpenter-stress
+  namespace: apps
+spec:
+  replicas: 25
+  selector:
+    matchLabels: { app: karpenter-stress }
+  template:
+    metadata:
+      labels: { app: karpenter-stress }
+    spec:
+      containers:
+        - name: burn
+          image: public.ecr.aws/eks-distro/kubernetes/pause:3.10
+          resources:
+            requests: { cpu: "800m", memory: "1Gi" }
+            limits: { cpu: "1000m", memory: "1Gi" }

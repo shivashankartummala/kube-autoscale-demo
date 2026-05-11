@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: service-a
+  namespace: apps
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: service-a }
+  template:
+    metadata:
+      labels: { app: service-a }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      serviceAccountName: service-a
+      containers:
+        - name: service-a
+          image: REPLACE_SERVICE_A_IMAGE
+          ports: [{ containerPort: 8080 }]
+          env:
+            - name: AWS_REGION
+              value: us-east-1
+            - name: SQS_QUEUE_URL
+              value: REPLACE_SQS_QUEUE_URL
+          resources:
+            requests: { cpu: "50m", memory: "64Mi" }
+            limits: { cpu: "100m", memory: "128Mi" }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-a
+  namespace: apps
+spec:
+  selector: { app: service-a }
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+  type: ClusterIP

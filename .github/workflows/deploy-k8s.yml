@@ -1,0 +1,24 @@
+name: deploy-k8s
+on:
+  workflow_dispatch:
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GHA_ROLE_ARN }}
+          aws-region: us-east-1
+      - run: aws eks update-kubeconfig --region us-east-1 --name kube-autoscale-demo
+      - run: kubectl apply -f k8s/base/namespace.yaml
+      - run: kubectl apply -f k8s/base/serviceaccounts.yaml
+      - run: kubectl apply -f k8s/base/service-a.yaml
+      - run: kubectl apply -f k8s/base/service-b.yaml
+      - run: kubectl apply -f k8s/autoscaling/service-a-hpa.yaml
+      - run: kubectl apply -f k8s/autoscaling/service-b-keda.yaml
+      - run: kubectl apply -f k8s/karpenter/ec2nodeclass.yaml
+      - run: kubectl apply -f k8s/karpenter/nodepool.yaml

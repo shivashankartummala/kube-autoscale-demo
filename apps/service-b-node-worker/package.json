@@ -1,0 +1,12 @@
+{
+  "name": "service-b-worker",
+  "version": "1.0.0",
+  "main": "worker.js",
+  "type": "module",
+  "scripts": {"start": "node worker.js"},
+  "dependencies": {
+    "@aws-sdk/client-sqs": "^3.637.0",
+    "express": "^4.21.0",
+    "prom-client": "^15.1.3"
+  }
+}

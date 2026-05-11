@@ -1,0 +1,29 @@
+name: app-build-push
+on:
+  push:
+    branches: [main]
+    paths: ["apps/**"]
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_GHA_ROLE_ARN }}
+          aws-region: us-east-1
+      - uses: aws-actions/amazon-ecr-login@v2
+      - run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          REGION=us-east-1
+          ECR_A=$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/kube-autoscale-demo-service-a
+          ECR_B=$ACCOUNT_ID.dkr.ecr.$REGION.amazonaws.com/kube-autoscale-demo-service-b
+          aws ecr describe-repositories --repository-names kube-autoscale-demo-service-a >/dev/null 2>&1 || aws ecr create-repository --repository-name kube-autoscale-demo-service-a
+          aws ecr describe-repositories --repository-names kube-autoscale-demo-service-b >/dev/null 2>&1 || aws ecr create-repository --repository-name kube-autoscale-demo-service-b
+          docker build -t $ECR_A:${{ github.sha }} apps/service-a-fastapi
+          docker build -t $ECR_B:${{ github.sha }} apps/service-b-node-worker
+          docker push $ECR_A:${{ github.sha }}
+          docker push $ECR_B:${{ github.sha }}

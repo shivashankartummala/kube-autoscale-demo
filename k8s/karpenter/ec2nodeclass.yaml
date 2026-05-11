@@ -1,0 +1,15 @@
+apiVersion: karpenter.k8s.aws/v1
+kind: EC2NodeClass
+metadata:
+  name: default
+spec:
+  amiFamily: AL2023
+  role: REPLACE_KARPENTER_NODE_ROLE_NAME
+  subnetSelectorTerms:
+    - tags:
+        karpenter.sh/discovery: kube-autoscale-demo
+  securityGroupSelectorTerms:
+    - tags:
+        aws:eks:cluster-name: kube-autoscale-demo
+  tags:
+    karpenter.sh/discovery: kube-autoscale-demo

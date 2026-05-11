@@ -1,0 +1,29 @@
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: service-b-sqs-auth
+  namespace: apps
+spec:
+  podIdentity:
+    provider: aws-eks
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: service-b-scaledobject
+  namespace: apps
+spec:
+  scaleTargetRef:
+    name: service-b
+  minReplicaCount: 0
+  maxReplicaCount: 15
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: aws-sqs-queue
+      metadata:
+        queueURL: REPLACE_SQS_QUEUE_URL
+        awsRegion: us-east-1
+        queueLength: "5"
+      authenticationRef:
+        name: service-b-sqs-auth
